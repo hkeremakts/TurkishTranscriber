@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Transcription</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Audio Transcription</h1>
+        <form id="uploadForm">
+            <input type="file" id="fileInput" name="file" accept="audio/mp3,audio/wav,audio/webm,audio/mpeg,audio/x-m4a, video/ogv, video/mp4, video/mpeg, video/avi, video/mov," required>
+            <button type="submit">Transcribe</button>
+        </form>
+        <div id="result">
+            <div id="loadingMessage" style="display: none;">Transcribing...</div>
+            <a id="downloadLink" style="display: none;">
+                <button>Download as TXT</button>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const fileInput = document.getElementById('fileInput');
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            const loadingMessage = document.getElementById('loadingMessage');
+            const downloadLink = document.getElementById('downloadLink');
+
+            // Show loading message and hide download link
+            loadingMessage.style.display = 'block';
+            downloadLink.style.display = 'none';
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (data.error) {
+                    alert(`Error: ${data.error}`);
+                } else {
+                    downloadLink.href = data.file_url;
+                    downloadLink.style.display = 'block';
+                }
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+            } finally {
+                // Hide loading message after the request is complete
+                loadingMessage.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
